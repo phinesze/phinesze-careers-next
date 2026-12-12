@@ -10,6 +10,7 @@ import { useState } from "react";
 import {
   isSecretsAtom,
   showEditAtom,
+  showJsonAtom,
   showPreviewAtom,
 } from "@/store/useCareerHistoryState";
 
@@ -20,6 +21,7 @@ export function PrintMenu() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [isSecrets, setIsSecrets] = useAtom(isSecretsAtom);
   const setShowEdit = useSetAtom(showEditAtom);
+  const setShowJson = useSetAtom(showJsonAtom);
   const setShowPreview = useSetAtom(showPreviewAtom);
 
   /**
@@ -27,6 +29,7 @@ export function PrintMenu() {
    */
   const handlePrintCareer = () => {
     setShowEdit(false);
+    setShowJson(false);
     setShowPreview(true);
     setTimeout(() => {
       print();

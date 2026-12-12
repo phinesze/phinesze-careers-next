@@ -37,6 +37,11 @@ export const isSecretsAtom = atom<boolean>(false);
 export const showEditAtom = atom<boolean>(true);
 
 /**
+ * JSON画面を表示するかどうかの値のatom（プレビュー画面と同時に非表示にはしない）
+ */
+export const showJsonAtom = atom<boolean>(true);
+
+/**
  * プレビュー画面を表示するかどうかの値のatom（編集画面と同時に非表示にはしない）
  */
 export const showPreviewAtom = atom<boolean>(true);

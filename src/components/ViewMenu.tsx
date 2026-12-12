@@ -2,13 +2,18 @@
 
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import CheckIcon from "@mui/icons-material/Check";
+import DataObjectIcon from "@mui/icons-material/DataObject";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import PreviewIcon from "@mui/icons-material/Preview";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Button, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import { useAtom } from "jotai";
 import { useState } from "react";
-import { showEditAtom, showPreviewAtom } from "@/store/useCareerHistoryState";
+import {
+  showEditAtom,
+  showJsonAtom,
+  showPreviewAtom,
+} from "@/store/useCareerHistoryState";
 
 /**
  * 「表示」メニュー。
@@ -16,6 +21,7 @@ import { showEditAtom, showPreviewAtom } from "@/store/useCareerHistoryState";
 export function ViewMenu() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [showEdit, setShowEdit] = useAtom(showEditAtom);
+  const [showJson, setShowJson] = useAtom(showJsonAtom);
   const [showPreview, setShowPreview] = useAtom(showPreviewAtom);
 
   const openMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -48,6 +54,18 @@ export function ViewMenu() {
           </ListItemIcon>
           <span className="flex-1">編集</span>
           {showEdit && <CheckIcon fontSize="small" className="ml-2" />}
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            setShowJson((current) => !current);
+          }}
+        >
+          <ListItemIcon>
+            <DataObjectIcon fontSize="small" />
+          </ListItemIcon>
+          <span className="flex-1">JSON</span>
+          {showJson && <CheckIcon fontSize="small" className="ml-2" />}
         </MenuItem>
 
         <MenuItem
