@@ -1,6 +1,6 @@
 import { TextField } from "@mui/material";
 import { WidgetProps } from "@rjsf/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * フォーカスが外れた時に入力値を更新させるための1行または複数行のテキストフィールドのウィジェット
@@ -10,6 +10,13 @@ export function TextFieldWidget(props: WidgetProps) {
   const [inputValue, setInputValue] = useState(value);
 
   const isMultiline = (props.options.rows ?? 1) >= 2;
+
+  /**
+   * JSON変更時などに入力値を変更させる
+   */
+  useEffect(() => {
+    setInputValue(value);
+  }, [value]);
 
   return (
     <TextField
