@@ -16,9 +16,14 @@ export default function IndexPage() {
   const showEdit = useAtomValue(showEditAtom);
   const showJson = useAtomValue(showJsonAtom);
   const showPreview = useAtomValue(showPreviewAtom);
+  const showCount =
+    (showEdit ? 1 : 0) + (showJson ? 1 : 0) + (showPreview ? 1 : 0);
   return (
     <div
-      className={cn("grid h-full ", { "grid-cols-2": showEdit && showPreview })}
+      className={cn("grid h-full ", {
+        "grid-cols-2": showCount >= 2,
+        "grid-rows-2": showCount >= 3,
+      })}
     >
       {
         <TitledPane title="編集" className={cn({ hidden: !showEdit })}>
@@ -31,7 +36,13 @@ export default function IndexPage() {
         </TitledPane>
       }
       {
-        <TitledPane title="プレビュー" className={cn({ hidden: !showPreview })}>
+        <TitledPane
+          title="プレビュー"
+          className={cn({
+            hidden: !showPreview,
+            "col-span-2": showCount >= 3,
+          })}
+        >
           <ViewPaneContent />
         </TitledPane>
       }
