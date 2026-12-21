@@ -44,6 +44,7 @@ export function JsonPaneContent() {
           }
         }}
         showErrorMessages
+        allowAdd={false}
       />
     </div>
   );
