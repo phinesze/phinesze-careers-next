@@ -69,7 +69,10 @@ export function FileMenu() {
         onClick={openMenu}
         startIcon={<FolderIcon />}
         endIcon={<ArrowDropDownIcon />}
-        sx={{ padding: "0 8px" }}
+        sx={{
+          padding: "0 8px",
+          backgroundColor: "transparent",
+        }}
       >
         ファイル
       </Button>

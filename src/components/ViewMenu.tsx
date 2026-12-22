@@ -35,7 +35,10 @@ export function ViewMenu() {
         onClick={openMenu}
         startIcon={<VisibilityIcon />}
         endIcon={<ArrowDropDownIcon />}
-        sx={{ padding: "0 8px" }}
+        sx={{
+          padding: "0 8px",
+          backgroundColor: "transparent",
+        }}
       >
         表示
       </Button>
