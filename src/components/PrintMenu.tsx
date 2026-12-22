@@ -38,7 +38,10 @@ export function PrintMenu() {
         onClick={openMenu}
         startIcon={<PrintIcon />}
         endIcon={<ArrowDropDownIcon />}
-        sx={{ padding: "0 8px" }}
+        sx={{
+          padding: "0 8px",
+          backgroundColor: "transparent",
+        }}
       >
         印刷
       </Button>
