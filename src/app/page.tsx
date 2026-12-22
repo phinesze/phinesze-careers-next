@@ -5,33 +5,31 @@ import { TitledPane } from "@/components/molecules/TitledPane";
 import { EditPaneContent } from "@/components/organisms/EditPaneContent";
 import { JsonPaneContent } from "@/components/organisms/JsonPaneContent";
 import { ViewPaneContent } from "@/components/organisms/ViewPaneContent";
-import {
-  showEditAtom,
-  showPreviewAtom,
-  showJsonAtom,
-} from "@/store/useCareerHistoryState";
+import { showPanesAtom } from "@/store/useCareerHistoryState";
 import { cn } from "@/utils/cn";
 
 export default function IndexPage() {
-  const showEdit = useAtomValue(showEditAtom);
-  const showJson = useAtomValue(showJsonAtom);
-  const showPreview = useAtomValue(showPreviewAtom);
-  const showCount =
-    (showEdit ? 1 : 0) + (showJson ? 1 : 0) + (showPreview ? 1 : 0);
+  const showPanes = useAtomValue(showPanesAtom);
   return (
     <div
       className={cn("grid h-full ", {
-        "grid-cols-2": showCount >= 2,
-        "grid-rows-2": showCount >= 3,
+        "grid-cols-2": showPanes.length >= 2,
+        "grid-rows-2": showPanes.length >= 3,
       })}
     >
       {
-        <TitledPane title="編集" className={cn({ hidden: !showEdit })}>
+        <TitledPane
+          title="編集"
+          className={cn({ hidden: !showPanes.includes("edit") })}
+        >
           <EditPaneContent />
         </TitledPane>
       }
       {
-        <TitledPane title="JSON" className={cn({ hidden: !showJson })}>
+        <TitledPane
+          title="JSON"
+          className={cn({ hidden: !showPanes.includes("json") })}
+        >
           <JsonPaneContent />
         </TitledPane>
       }
@@ -39,8 +37,8 @@ export default function IndexPage() {
         <TitledPane
           title="プレビュー"
           className={cn({
-            hidden: !showPreview,
-            "col-span-2": showCount >= 3,
+            hidden: !showPanes.includes("preview"),
+            "col-span-2": showPanes.length >= 3,
           })}
         >
           <ViewPaneContent />

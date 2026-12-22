@@ -7,12 +7,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import { Button, Divider, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import { useAtom, useSetAtom } from "jotai";
 import { useState } from "react";
-import {
-  isSecretsAtom,
-  showEditAtom,
-  showJsonAtom,
-  showPreviewAtom,
-} from "@/store/useCareerHistoryState";
+import { isSecretsAtom, showPanesAtom } from "@/store/useCareerHistoryState";
 
 /**
  * 「印刷」メニュー。
@@ -20,17 +15,13 @@ import {
 export function PrintMenu() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [isSecrets, setIsSecrets] = useAtom(isSecretsAtom);
-  const setShowEdit = useSetAtom(showEditAtom);
-  const setShowJson = useSetAtom(showJsonAtom);
-  const setShowPreview = useSetAtom(showPreviewAtom);
+  const setShowPanes = useSetAtom(showPanesAtom);
 
   /**
    * 経歴書を印刷させるため、プレビューのみ表示させた上に印刷を開く。
    */
   const handlePrintCareer = () => {
-    setShowEdit(false);
-    setShowJson(false);
-    setShowPreview(true);
+    setShowPanes(["preview"]);
     setTimeout(() => {
       print();
     }, 0);
