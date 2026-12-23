@@ -18,9 +18,9 @@ export function TableViewPaneContentDocumentBody({
     <tbody>
       <tr>
         {/* A: タイトル */}
-        <th className="p-2">{label}</th>
+        <th className="bg-gray-300 p-1">{label}</th>
         {/* B, C: 本文 */}
-        <td className="p-4 align-top" colSpan={2}>
+        <td className="p-1 align-top" colSpan={2}>
           <MarkdownDocument markdownText={markdownText} />
         </td>
       </tr>

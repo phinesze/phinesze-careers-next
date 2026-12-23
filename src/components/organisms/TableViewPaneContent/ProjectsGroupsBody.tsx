@@ -73,14 +73,12 @@ export function TableViewPaneContentProjectsGroupsBody({ groups }: Props) {
                     {/* チーム人数 */}
                     {project.teams && (
                       <>
-                        <div className="text-xl font-bold">チーム人数</div>
+                        <div className=" font-bold">チーム人数</div>
                         <ProjectTeamNumberList teams={project.teams} />
                       </>
                     )}
                     {/* 言語・フレームワーク */}
-                    <div className="text-xl font-bold">
-                      言語・フレームワーク
-                    </div>
+                    <div className=" font-bold">言語・フレームワーク</div>
                     {project.environments && (
                       <ProjectEnvironmentList
                         environments={project.environments}

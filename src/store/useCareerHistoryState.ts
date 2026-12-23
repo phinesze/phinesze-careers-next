@@ -32,9 +32,9 @@ export const currentFileHandleAtom = atom<FileSystemFileHandle | undefined>(
 export const isSecretsAtom = atom<boolean>(false);
 
 /**
- * ペインの種類（"edit": 編集画面、"json": JSON画面、"preview": プレビュー画面）
+ * ペインの種類（"edit": 編集画面、"json": JSON画面、"preview": プレビュー画面、"tablePreview": 表形式プレビュー画面）
  */
-export type Pane = "edit" | "json" | "preview";
+export type Pane = "edit" | "json" | "preview" | "tablePreview";
 
 /**
  * 表示するペインの配列のatom（含まれているペインを表示する）
