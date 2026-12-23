@@ -24,7 +24,7 @@ export function TableViewPaneContent() {
       <table
         className={cn(
           "target-table w-full table-fixed border-collapse border",
-          "[&_td]:border [&_th]:border",
+          "[&_:is(td,th)]:border [&_:is(td,th)]:p-[0.25em] ",
           isSecrets && "secret",
         )}
       >

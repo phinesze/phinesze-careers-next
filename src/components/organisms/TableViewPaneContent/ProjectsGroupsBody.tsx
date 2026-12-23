@@ -27,10 +27,7 @@ export function TableViewPaneContentProjectsGroupsBody({ groups }: Props) {
             {/* ヘッダー1行目: 会社名 */}
             <tr>
               {/* 1A: 会社名 */}
-              <td
-                className="border-t-[3px] bg-blue-100 pl-2 font-bold"
-                colSpan={3}
-              >
+              <td className="border-t-[3px] bg-blue-100 font-bold" colSpan={3}>
                 {isSecrets
                   ? (group.company ?? group.companyAlias)
                   : group.companyAlias}
@@ -51,9 +48,11 @@ export function TableViewPaneContentProjectsGroupsBody({ groups }: Props) {
                     )}
                   </td>
                   {/* 1B: 本文タイトル */}
-                  <td className="bg-cyan-100 p-2 font-bold">{project.title}</td>
+                  <td className="bg-cyan-100 font-bold">{project.title}</td>
                   {/* 1C: チーム人数・言語・フレームワークタイトル */}
-                  <th className="p-2">チーム人数・言語・フレームワーク</th>
+                  <th className="bg-gray-300 font-bold">
+                    チーム人数・言語・フレームワーク
+                  </th>
                 </tr>
                 {/* 2行目: 文章部分（チーム人数を除く） */}
                 <tr>
