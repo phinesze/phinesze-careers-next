@@ -88,6 +88,9 @@ export const useExportCareerHistoryTable = () => {
             fgColor: { argb },
           };
 
+          // 縦方向は中央揃えにし、セル内のテキストを折り返す
+          sheetCell.alignment = { vertical: "middle", wrapText: true };
+
           sheetCol += colSpan;
         });
     });
