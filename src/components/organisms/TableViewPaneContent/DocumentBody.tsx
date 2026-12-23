@@ -20,7 +20,7 @@ export function TableViewPaneContentDocumentBody({
         {/* A: タイトル */}
         <th className="bg-gray-300">{label}</th>
         {/* B, C: 本文 */}
-        <td className="align-top" colSpan={2}>
+        <td className="bg-white align-top" colSpan={2}>
           <MarkdownDocument markdownText={markdownText} />
         </td>
       </tr>

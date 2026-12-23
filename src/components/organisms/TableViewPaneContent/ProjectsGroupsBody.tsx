@@ -57,7 +57,7 @@ export function TableViewPaneContentProjectsGroupsBody({ groups }: Props) {
                 {/* 2行目: 文章部分（チーム人数を除く） */}
                 <tr>
                   {/* 2B: 本文 */}
-                  <td className="align-top">
+                  <td className="bg-white align-top">
                     <MarkdownDocument markdownText={project.detail} />
                     {/* 機密表示モードの本文 */}
                     {isSecrets && project.secretDetail && (
@@ -68,7 +68,7 @@ export function TableViewPaneContentProjectsGroupsBody({ groups }: Props) {
                     )}
                   </td>
                   {/* 2C: チーム人数・言語・フレームワーク */}
-                  <td className="align-top">
+                  <td className="bg-white align-top">
                     {/* チーム人数 */}
                     {project.teams && (
                       <>

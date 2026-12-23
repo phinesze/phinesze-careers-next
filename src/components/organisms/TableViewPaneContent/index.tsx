@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { DateLabel } from "@/components/atoms/DateLabel";
 import { TableViewPaneContentDocumentBody } from "@/components/organisms/TableViewPaneContent/DocumentBody";
 import { TableViewPaneContentProjectsGroupsBody } from "@/components/organisms/TableViewPaneContent/ProjectsGroupsBody";
+import { careerHistoryTableId } from "@/composables/useExportCareerHistoryTable";
 import {
   careerHistoryAtom,
   isSecretsAtom,
@@ -21,7 +22,9 @@ export function TableViewPaneContent() {
 
   return (
     <main className="overflow-x-auto p-4 text-[2mm] text-black">
+      {/* 「ファイル」→「表形式として書き出す」でこの要素を読み取る */}
       <table
+        id={careerHistoryTableId}
         className={cn(
           "target-table w-full table-fixed border-collapse border",
           "[&_:is(td,th)]:border [&_:is(td,th)]:p-[0.25em] ",
