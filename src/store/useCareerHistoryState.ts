@@ -32,16 +32,11 @@ export const currentFileHandleAtom = atom<FileSystemFileHandle | undefined>(
 export const isSecretsAtom = atom<boolean>(false);
 
 /**
- * 編集画面を表示するかどうかの値のatom（プレビュー画面と同時に非表示にはしない）
+ * ペインの種類（"edit": 編集画面、"json": JSON画面、"preview": プレビュー画面）
  */
-export const showEditAtom = atom<boolean>(true);
+export type Pane = "edit" | "json" | "preview";
 
 /**
- * JSON画面を表示するかどうかの値のatom（プレビュー画面と同時に非表示にはしない）
+ * 表示するペインの配列のatom（含まれているペインを表示する）
  */
-export const showJsonAtom = atom<boolean>(true);
-
-/**
- * プレビュー画面を表示するかどうかの値のatom（編集画面と同時に非表示にはしない）
- */
-export const showPreviewAtom = atom<boolean>(true);
+export const showPanesAtom = atom<Pane[]>(["edit", "json", "preview"]);
