@@ -28,8 +28,8 @@ export const useExportCareerHistoryTable = () => {
    * 表形式プレビューの <table> を読み取り、xlsx ファイルとしてダウンロードさせる。
    */
   const exportXlsx = async () => {
-    const table = document.getElementById(careerHistoryTableId);
-    if (!(table instanceof HTMLTableElement)) {
+    const tableElement = document.getElementById(careerHistoryTableId);
+    if (!(tableElement instanceof HTMLTableElement)) {
       alert("表形式プレビューの表が見つかりません。");
       return;
     }
@@ -39,39 +39,57 @@ export const useExportCareerHistoryTable = () => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(sheetName);
 
-    // 最初の 3 列の幅を指定する
-    worksheet.columns = [{ width: 20 }, { width: 500 }, { width: 60 }];
+    // 最初の 3 列の幅を指定
+    worksheet.columns = [{ width: 10 }, { width: 200 }, { width: 30 }];
 
-    // 2. DOMのtableから全行(tr)を取得してデータを追加
-    const rows = table.querySelectorAll("tr");
-    rows.forEach((tr, rowIndex) => {
-      const cells = tr.querySelectorAll<HTMLTableCellElement>("th, td");
-      // innerText は <br> やブロック要素の区切りを改行として残すので、セル内の改行を保てる
-      const rowData = Array.from(cells).map((cell) => cell.innerText.trim());
+    // <table> 内の各行を処理する
+    tableElement.querySelectorAll("tr").forEach((rowElement, rowIndex) => {
+      let colIndex = 0;
 
-      // th, td要素のスタイルを取得して、ExcelJSのセルに反映する
-      const HTMLThTdList = tr.querySelectorAll("th,td");
+      rowElement
+        .querySelectorAll<HTMLTableCellElement>("th, td")
+        .forEach((cellElement) => {
+          // excelJsのセルは1始まりなので、sheetX, sheetYを1始まりにする
+          const sheetY = rowIndex + 1;
+          let sheetX = colIndex + 1;
 
-      rowData.forEach((_, index) => {
-        const worksheetCell = worksheet.getCell(rowIndex + 1, index + 1);
-        worksheetCell.value = rowData[index];
+          // テーブルセルのcolspan、rowspanを取得する
+          const colSpan = Math.max(cellElement.colSpan, 1);
+          const rowSpan = Math.max(cellElement.rowSpan, 1);
 
-        // th, td要素の背景色を取得して、ExcelJSのセルに反映する
-        const thTd = HTMLThTdList[index] as HTMLTableCellElement | undefined;
+          // すでにセルが結合されていた場合はそのセルを飛ばす
+          let sheetCell = worksheet.getCell(sheetY, sheetX);
+          while (sheetCell.isMerged) {
+            sheetX++;
+            sheetCell = worksheet.getCell(sheetY, sheetX);
+          }
 
-        if (thTd) {
-          const computedArgb = colord(getComputedStyle(thTd!).backgroundColor)
+          sheetCell.value = cellElement.innerText.trim();
+
+          // colspan または rowspan が 1 より大きい場合はセルを結合する
+          if (colSpan > 1 || rowSpan > 1) {
+            worksheet.mergeCells(
+              sheetY,
+              sheetX,
+              sheetY + rowSpan - 1,
+              sheetX + colSpan - 1,
+            );
+          }
+
+          // th, td要素の背景色を取得して、ExcelJSのセルに反映する（argb は AARRGGBB 形式）
+          const argb = colord(getComputedStyle(cellElement).backgroundColor)
             .toHex()
             .replace("#", "")
             .toUpperCase();
 
-          worksheetCell.fill = {
+          sheetCell.fill = {
             type: "pattern",
             pattern: "solid",
-            fgColor: { argb: computedArgb },
+            fgColor: { argb },
           };
-        }
-      });
+
+          colIndex += colSpan;
+        });
     });
 
     // 3. バッファに書き出してブラウザでダウンロード
