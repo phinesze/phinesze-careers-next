@@ -44,35 +44,35 @@ export const useExportCareerHistoryTable = () => {
 
     // <table> 内の各行を処理する
     tableElement.querySelectorAll("tr").forEach((rowElement, rowIndex) => {
-      let colIndex = 0;
+      // ExcelJS用のセルの行・列番号
+      // ExcelJsのセルは1始まりなので、sheetX, sheetYを1始まりにする
+      let sheetCol = 1;
+      const sheetRow = rowIndex + 1;
 
       rowElement
         .querySelectorAll<HTMLTableCellElement>("th, td")
         .forEach((cellElement) => {
-          // excelJsのセルは1始まりなので、sheetX, sheetYを1始まりにする
-          const sheetY = rowIndex + 1;
-          let sheetX = colIndex + 1;
-
           // テーブルセルのcolspan、rowspanを取得する
           const colSpan = Math.max(cellElement.colSpan, 1);
           const rowSpan = Math.max(cellElement.rowSpan, 1);
 
           // すでにセルが結合されていた場合はそのセルを飛ばす
-          let sheetCell = worksheet.getCell(sheetY, sheetX);
+          let sheetCell = worksheet.getCell(sheetRow, sheetCol);
           while (sheetCell.isMerged) {
-            sheetX++;
-            sheetCell = worksheet.getCell(sheetY, sheetX);
+            sheetCol++;
+            sheetCell = worksheet.getCell(sheetRow, sheetCol);
           }
 
+          // セルの値を設定する
           sheetCell.value = cellElement.innerText.trim();
 
           // colspan または rowspan が 1 より大きい場合はセルを結合する
           if (colSpan > 1 || rowSpan > 1) {
             worksheet.mergeCells(
-              sheetY,
-              sheetX,
-              sheetY + rowSpan - 1,
-              sheetX + colSpan - 1,
+              sheetRow,
+              sheetCol,
+              sheetRow + rowSpan - 1,
+              sheetCol + colSpan - 1,
             );
           }
 
@@ -88,7 +88,7 @@ export const useExportCareerHistoryTable = () => {
             fgColor: { argb },
           };
 
-          colIndex += colSpan;
+          sheetCol += colSpan;
         });
     });
 
