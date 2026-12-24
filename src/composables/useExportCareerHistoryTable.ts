@@ -33,37 +33,57 @@ const pixelToExcelWidth = (px: number) => {
   return px / 7;
 };
 
+const MAX_EXCEL_HEIGHT_PT = 409; // Excelの行の高さの最大値（pt単位）
+
 export const useExportCareerHistoryTable = () => {
   /**
    * 表形式プレビューの <table> を読み取り、xlsx ファイルとしてダウンロードさせる。
    */
   const exportXlsx = async () => {
+    // <table> 要素を取得する
     const tableElement = document.getElementById(careerHistoryTableId);
     if (!(tableElement instanceof HTMLTableElement)) {
       alert("表形式プレビューの表が見つかりません。");
       return;
     }
+    // 各列の幅を <col> の 幅から指定（Excelのファイル全体の設定のデフォルトであるCalibri 11pxを想定して1単位=7pxとする）
+    const cols = tableElement.querySelectorAll("col");
+    // 表の列数（<col> の数）
+    const columnCount = cols.length;
 
     // ExcelJS は大きいので、書き出すときに読み込む
     const ExcelJS = await import("exceljs");
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(sheetName);
 
-    // 各列の幅を <col> の 幅から指定（Excelのファイル全体の設定のデフォルトであるCalibri 11pxを想定して1単位=7pxとする）
-    const cols = tableElement.querySelectorAll("col");
     worksheet.columns = Array.from(cols, (colElement) => ({
       width: pixelToExcelWidth(parseFloat(getComputedStyle(colElement).width)),
     }));
 
-    // <table> 内の各行を処理する
+    // ExcelJS用のセルの行・列番号。ExcelJSのセルは1始まりなので、sheetCol, sheetRowを1始まりにする
     let sheetRow = 1;
+    let sheetCol = 1;
+
+    // <table> 内の各行を処理する
     tableElement.querySelectorAll("tr").forEach((rowElement) => {
-      // ExcelJS用のセルの行・列番号
-      // ExcelJsのセルは1始まりなので、sheetX, sheetYを1始まりにする
-      let sheetCol = 1;
+      sheetCol = 1;
       // 行の高さをpt単位で取得する
       const rowHeightPt =
         parseFloat(getComputedStyle(rowElement).height) * 0.75;
+
+      // Excelの行の高さの最大値を超える場合は、分割して書き出す
+      let expandedRowSpan = 0;
+
+      // Excelの行の高さの最大値を超える場合は、分割して書き出す
+      if (rowHeightPt > MAX_EXCEL_HEIGHT_PT) {
+        expandedRowSpan = Math.ceil(rowHeightPt / MAX_EXCEL_HEIGHT_PT) - 1;
+
+        const dividedHeightPt = Math.ceil(rowHeightPt / expandedRowSpan + 1);
+        console.warn(
+          `行の高さがExcelの最大値を超えています。高さ: ${rowHeightPt}pt dividingNum: ${expandedRowSpan + 1} 分割して${dividedHeightPt}ptで書き出します。`,
+        );
+      }
+
       // 行の高さを設定する
       worksheet.getRow(sheetRow).height = rowHeightPt;
 
@@ -73,23 +93,29 @@ export const useExportCareerHistoryTable = () => {
           // テーブルセルのcolspan、rowspanを取得する
           const colSpan = Math.max(cellElement.colSpan, 1);
           const rowSpan = Math.max(cellElement.rowSpan, 1);
+          const addedRowSpan = rowSpan + expandedRowSpan;
 
           // すでにセルが結合されていた場合はそのセルを飛ばす
           let sheetCell = worksheet.getCell(sheetRow, sheetCol);
           while (sheetCell.isMerged) {
-            sheetCol++;
+            if (sheetCol <= columnCount) {
+              sheetCol++;
+            } else {
+              sheetRow++;
+              sheetCol = 1;
+            }
+
             sheetCell = worksheet.getCell(sheetRow, sheetCol);
           }
 
           // セルの値を設定する
           sheetCell.value = cellElement.innerText.trim();
-
           // colspan または rowspan が 1 より大きい場合はセルを結合する
-          if (colSpan > 1 || rowSpan > 1) {
+          if (colSpan > 1 || addedRowSpan > 1) {
             worksheet.mergeCells(
               sheetRow,
               sheetCol,
-              sheetRow + rowSpan - 1,
+              sheetRow + addedRowSpan - 1,
               sheetCol + colSpan - 1,
             );
           }
@@ -111,7 +137,7 @@ export const useExportCareerHistoryTable = () => {
 
           sheetCol += colSpan;
         });
-      sheetRow++;
+      sheetRow += 1 + expandedRowSpan;
     });
 
     // 3. バッファに書き出してブラウザでダウンロード
