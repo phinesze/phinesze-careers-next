@@ -48,7 +48,7 @@ export function TableViewContent() {
           {/* A: 自己PR見出し、プロジェクト番号 */}
           <col data-xlsx-width="10" className="w-[100pt]" />
           {/* B: 本文 */}
-          <col data-xlsx-width="100" className="w-auto" />
+          <col data-xlsx-width="160" className="w-auto" />
           {/* C: チーム人数・言語・フレームワーク */}
           <col data-xlsx-width="25" className="w-[250pt]" />
         </colgroup>
