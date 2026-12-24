@@ -56,12 +56,11 @@ export const useExportCareerHistoryTable = () => {
     }));
 
     // <table> 内の各行を処理する
-    tableElement.querySelectorAll("tr").forEach((rowElement, rowIndex) => {
+    let sheetRow = 1;
+    tableElement.querySelectorAll("tr").forEach((rowElement) => {
       // ExcelJS用のセルの行・列番号
       // ExcelJsのセルは1始まりなので、sheetX, sheetYを1始まりにする
       let sheetCol = 1;
-      const sheetRow = rowIndex + 1;
-
       // 行の高さをpt単位で取得する
       const rowHeightPt =
         parseFloat(getComputedStyle(rowElement).height) * 0.75;
@@ -112,6 +111,7 @@ export const useExportCareerHistoryTable = () => {
 
           sheetCol += colSpan;
         });
+      sheetRow++;
     });
 
     // 3. バッファに書き出してブラウザでダウンロード
