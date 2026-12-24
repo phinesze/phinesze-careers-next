@@ -33,24 +33,24 @@ export function TableViewContent() {
       >
         <tbody className="relative mb-5 ">
           <tr>
-            <th className="text-center text-[16pt]" colSpan={3}>
+            <th className="bg-white text-center text-[16pt]" colSpan={3}>
               職務経歴書
               {isSecrets && <div className="text-[1mm]">機密要素あり</div>}
             </th>
           </tr>
           <tr>
-            <td className="text-right" colSpan={3}>
+            <td className="bg-white text-right" colSpan={3}>
               {updatedAt && <DateLabel value={updatedAt} />} 更新
             </td>
           </tr>
         </tbody>
         <colgroup>
           {/* A: 自己PR見出し、プロジェクト番号 */}
-          <col data-xlsx-width="10" className="w-[calc(10*7px)]" />
+          <col className="w-[calc(10*7px)]" />
           {/* B: 本文 */}
-          <col data-xlsx-width="160" className="w-[calc(160*7px)]" />
+          <col className="w-[calc(160*7px)]" />
           {/* C: チーム人数・言語・フレームワーク */}
-          <col data-xlsx-width="25" className="w-[calc(25*7px)]" />
+          <col className="w-[calc(25*7px)]" />
         </colgroup>
         {careerHistorySections.map((section, index) => (
           <Fragment key={index}>
