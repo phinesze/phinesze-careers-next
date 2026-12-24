@@ -2,6 +2,7 @@
 
 import { colord, extend } from "colord";
 import labPlugin from "colord/plugins/lab";
+import { Cell, Worksheet } from "exceljs";
 extend([labPlugin]);
 
 /** 表形式として書き出せるファイル形式 */
@@ -56,6 +57,7 @@ export const useExportCareerHistoryTable = () => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(sheetName);
 
+    // ExcelJSシートの各列の幅を設定する
     worksheet.columns = Array.from(cols, (colElement) => ({
       width: pixelToExcelWidth(parseFloat(getComputedStyle(colElement).width)),
     }));
@@ -78,14 +80,19 @@ export const useExportCareerHistoryTable = () => {
       if (rowHeightPt > MAX_EXCEL_HEIGHT_PT) {
         expandedRowSpan = Math.ceil(rowHeightPt / MAX_EXCEL_HEIGHT_PT) - 1;
 
-        const dividedHeightPt = Math.ceil(rowHeightPt / expandedRowSpan + 1);
-        console.warn(
-          `行の高さがExcelの最大値を超えています。高さ: ${rowHeightPt}pt dividingNum: ${expandedRowSpan + 1} 分割して${dividedHeightPt}ptで書き出します。`,
+        // 分割した行の高さを設定する
+        const dividedHeightPt = Math.ceil(rowHeightPt / (expandedRowSpan + 1));
+        for (let i = 0; i <= expandedRowSpan; i++) {
+          worksheet.getRow(sheetRow + i).height = dividedHeightPt;
+        }
+        console.log(
+          `sheetRow: ${sheetRow}, rowHeightPt: ${rowHeightPt} expandedRowSpan: ${expandedRowSpan}`,
         );
+      } else {
+        // 行の高さを設定する
+        worksheet.getRow(sheetRow).height = rowHeightPt;
+        console.log(`sheetRow: ${sheetRow}, rowHeightPt: ${rowHeightPt}`);
       }
-
-      // 行の高さを設定する
-      worksheet.getRow(sheetRow).height = rowHeightPt;
 
       rowElement
         .querySelectorAll<HTMLTableCellElement>("th, td")
@@ -98,6 +105,10 @@ export const useExportCareerHistoryTable = () => {
           // すでにセルが結合されていた場合はそのセルを飛ばす
           let sheetCell = worksheet.getCell(sheetRow, sheetCol);
           while (sheetCell.isMerged) {
+            // mergeを再設定する
+            if (expandedRowSpan > 0) {
+              expandMerge(sheetCell, worksheet, expandedRowSpan);
+            }
             if (sheetCol <= columnCount) {
               sheetCol++;
             } else {
@@ -153,6 +164,22 @@ export const useExportCareerHistoryTable = () => {
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  /**
+   * マージを再設定する
+   */
+  function expandMerge(
+    sheetCell: Cell,
+    worksheet: Worksheet,
+    expandRow: number,
+  ) {
+    const top = Number(sheetCell.master.row);
+    const left = Number(sheetCell.master.col);
+    const bottom = Number(sheetCell.row);
+    const right = Number(sheetCell.col);
+    worksheet.unMergeCells(top, left, bottom, right);
+    worksheet.mergeCells(top, left, bottom + expandRow, right);
+  }
 
   /**
    * 「ファイル」→「表形式として書き出す」で形式を選択した時の動作
