@@ -10,10 +10,7 @@ type Props = {
 /**
  * 「表形式プレビュー」ペインのドキュメントセクションの部分
  */
-export function TableViewPaneContentDocumentBody({
-  label,
-  markdownText,
-}: Props) {
+export function TableViewContentDocumentBody({ label, markdownText }: Props) {
   return (
     <tbody>
       <tr>

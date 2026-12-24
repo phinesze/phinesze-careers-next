@@ -4,7 +4,6 @@ import { useAtomValue } from "jotai";
 import { TitledPane } from "@/components/molecules/TitledPane";
 import { EditPaneContent } from "@/components/organisms/EditPaneContent";
 import { JsonPaneContent } from "@/components/organisms/JsonPaneContent";
-import { TableViewPaneContent } from "@/components/organisms/TableViewPaneContent";
 import { ViewPaneContent } from "@/components/organisms/ViewPaneContent";
 import { Pane, showPanesAtom } from "@/store/useCareerHistoryState";
 import { cn } from "@/utils/cn";
@@ -17,11 +16,6 @@ const paneDefinitions: { pane: Pane; title: string; content: ReactNode }[] = [
   { pane: "edit", title: "編集", content: <EditPaneContent /> },
   { pane: "json", title: "JSON", content: <JsonPaneContent /> },
   { pane: "preview", title: "プレビュー", content: <ViewPaneContent /> },
-  {
-    pane: "tablePreview",
-    title: "表形式プレビュー",
-    content: <TableViewPaneContent />,
-  },
 ];
 
 export default function IndexPage() {

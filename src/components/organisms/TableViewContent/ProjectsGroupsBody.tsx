@@ -16,7 +16,7 @@ type Props = {
 /**
  * 「表形式プレビュー」ペインのプロジェクトグループの部分
  */
-export function TableViewPaneContentProjectsGroupsBody({ groups }: Props) {
+export function TableViewContentProjectsGroupsBody({ groups }: Props) {
   const isSecrets = useAtomValue(isSecretsAtom);
   let projectIndex = 0;
   return (

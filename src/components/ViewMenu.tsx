@@ -5,7 +5,6 @@ import CheckIcon from "@mui/icons-material/Check";
 import DataObjectIcon from "@mui/icons-material/DataObject";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import PreviewIcon from "@mui/icons-material/Preview";
-import TableViewIcon from "@mui/icons-material/TableView";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Button, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import { useAtom } from "jotai";
@@ -80,16 +79,6 @@ export function ViewMenu() {
           </ListItemIcon>
           <span className="flex-1">プレビュー</span>
           {showPanes.includes("preview") && (
-            <CheckIcon fontSize="small" className="ml-2" />
-          )}
-        </MenuItem>
-
-        <MenuItem onClick={() => togglePane("tablePreview")}>
-          <ListItemIcon>
-            <TableViewIcon fontSize="small" />
-          </ListItemIcon>
-          <span className="flex-1">表形式プレビュー</span>
-          {showPanes.includes("tablePreview") && (
             <CheckIcon fontSize="small" className="ml-2" />
           )}
         </MenuItem>
