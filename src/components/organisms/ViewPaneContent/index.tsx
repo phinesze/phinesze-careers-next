@@ -63,8 +63,6 @@ export function ViewPaneContent() {
           「ファイル」→「開く」からファイルを選択してください
         </div>
       )}
-      {/* 表形式プレビュー */}
-      AA
       <TableViewContent />
     </main>
   );
