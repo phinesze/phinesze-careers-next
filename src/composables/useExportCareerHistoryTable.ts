@@ -55,6 +55,12 @@ export const useExportCareerHistoryTable = () => {
       let sheetCol = 1;
       const sheetRow = rowIndex + 1;
 
+      // 行の高さをpt単位で取得する
+      const rowHeightPt =
+        parseFloat(getComputedStyle(rowElement).height) * 0.75;
+      // 行の高さを設定する
+      worksheet.getRow(sheetRow).height = rowHeightPt;
+
       rowElement
         .querySelectorAll<HTMLTableCellElement>("th, td")
         .forEach((cellElement) => {
