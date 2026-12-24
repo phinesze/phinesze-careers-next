@@ -2,7 +2,7 @@
 
 import { colord, extend } from "colord";
 import labPlugin from "colord/plugins/lab";
-import { Cell, Worksheet } from "exceljs";
+import { Alignment, Cell, Worksheet } from "exceljs";
 extend([labPlugin]);
 
 /** 表形式として書き出せるファイル形式 */
@@ -32,6 +32,52 @@ const sheetName = "職務経歴書";
  */
 const pixelToExcelWidth = (px: number) => {
   return px / 7;
+};
+
+/**
+ * CSSのtext-alignの計算値を、ExcelJSのhorizontalに変換する
+ * @param textAlign - getComputedStyleで取得したtext-align
+ * @param direction - getComputedStyleで取得したdirection（start / endの解決に使う）
+ * @returns ExcelJSのhorizontal
+ */
+const textAlignToExcelHorizontal = (
+  textAlign: string,
+  direction: string,
+): Alignment["horizontal"] => {
+  const isRtl = direction === "rtl";
+  // -webkit-center、-internal-center などの接頭辞を取り除く
+  switch (textAlign.replace(/^-(webkit|moz|internal)-/, "")) {
+    case "left":
+      return "left";
+    case "center":
+      return "center";
+    case "right":
+      return "right";
+    case "justify":
+      return "justify";
+    case "end":
+      return isRtl ? "left" : "right";
+    default: // start など
+      return isRtl ? "right" : "left";
+  }
+};
+
+/**
+ * CSSのvertical-alignの計算値を、ExcelJSのverticalに変換する
+ * @param verticalAlign - getComputedStyleで取得したvertical-align
+ * @returns ExcelJSのvertical
+ */
+const verticalAlignToExcelVertical = (
+  verticalAlign: string,
+): Alignment["vertical"] => {
+  switch (verticalAlign) {
+    case "middle":
+      return "middle";
+    case "bottom":
+      return "bottom";
+    default: // top のほか、表のセルではbaseline扱いになる値（sub、text-top、長さなど）
+      return "top";
+  }
 };
 
 const MAX_EXCEL_HEIGHT_PT = 409; // Excelの行の高さの最大値（pt単位）
@@ -85,19 +131,15 @@ export const useExportCareerHistoryTable = () => {
         for (let i = 0; i <= expandedRowSpan; i++) {
           worksheet.getRow(sheetRow + i).height = dividedHeightPt;
         }
-        console.log(
-          `sheetRow: ${sheetRow}, rowHeightPt: ${rowHeightPt} expandedRowSpan: ${expandedRowSpan}`,
-        );
       } else {
         // 行の高さを設定する
         worksheet.getRow(sheetRow).height = rowHeightPt;
-        console.log(`sheetRow: ${sheetRow}, rowHeightPt: ${rowHeightPt}`);
       }
 
       rowElement
         .querySelectorAll<HTMLTableCellElement>("th, td")
         .forEach((cellElement) => {
-          // テーブルセルのcolspan、rowspanを取得する
+          // <td>, <th>のテーブルセル要素のcolspan、rowspanを取得する
           const colSpan = Math.max(cellElement.colSpan, 1);
           const rowSpan = Math.max(cellElement.rowSpan, 1);
           const addedRowSpan = rowSpan + expandedRowSpan;
@@ -131,20 +173,11 @@ export const useExportCareerHistoryTable = () => {
             );
           }
 
-          // th, td要素の背景色を取得して、ExcelJSのセルに反映する（argb は AARRGGBB 形式）
-          const argb = colord(getComputedStyle(cellElement).backgroundColor)
-            .toHex()
-            .replace("#", "")
-            .toUpperCase();
+          // テーブルセル要素のスタイルをExcelJSのセルに反映する
+          addElementStyleToSheetCell(cellElement, sheetCell);
 
-          sheetCell.fill = {
-            type: "pattern",
-            pattern: "solid",
-            fgColor: { argb },
-          };
-
-          // 縦方向は中央揃えにし、セル内のテキストを折り返す
-          sheetCell.alignment = { vertical: "middle", wrapText: true };
+          // // 縦方向は中央揃えにし、セル内のテキストを折り返す
+          // sheetCell.alignment = { vertical: "middle", wrapText: true };
 
           sheetCol += colSpan;
         });
@@ -179,6 +212,38 @@ export const useExportCareerHistoryTable = () => {
     const right = Number(sheetCell.col);
     worksheet.unMergeCells(top, left, bottom, right);
     worksheet.mergeCells(top, left, bottom + expandRow, right);
+  }
+
+  /**
+   * <td>, <th>のテーブルセル要素の背景色などのスタイルを取得して、ExcelJSのセルに反映する（argb は AARRGGBB 形式）
+   * @param cellElement
+   * @param sheetCell
+   */
+  function addElementStyleToSheetCell(
+    cellElement: HTMLTableCellElement,
+    sheetCell: Cell,
+  ) {
+    const computedStyle = getComputedStyle(cellElement);
+    const argb = colord(computedStyle.backgroundColor)
+      .toHex()
+      .replace("#", "")
+      .toUpperCase();
+
+    sheetCell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb },
+    };
+
+    // 横・縦方向の揃えをCSSから反映し、セル内のテキストを折り返す
+    sheetCell.alignment = {
+      horizontal: textAlignToExcelHorizontal(
+        computedStyle.textAlign,
+        computedStyle.direction,
+      ),
+      vertical: verticalAlignToExcelVertical(computedStyle.verticalAlign),
+      wrapText: true,
+    };
   }
 
   /**
