@@ -39,8 +39,14 @@ export const useExportCareerHistoryTable = () => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(sheetName);
 
-    // 最初の 3 列の幅を指定
-    worksheet.columns = [{ width: 10 }, { width: 200 }, { width: 30 }];
+    // 各列の幅を <col> の data-xlsx-width から指定（未指定の場合は ExcelJS のデフォルト幅）
+    // 現状では自動で幅を計算することは見実装
+    worksheet.columns = Array.from(
+      tableElement.querySelectorAll("col"),
+      (colElement) => ({
+        width: Number(colElement.dataset.xlsxWidth) || undefined,
+      }),
+    );
 
     // <table> 内の各行を処理する
     tableElement.querySelectorAll("tr").forEach((rowElement, rowIndex) => {
