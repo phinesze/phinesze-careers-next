@@ -22,11 +22,11 @@ export function TableViewContent() {
 
   return (
     <main className="absolute top-[100%] left-0 h-full w-full overflow-x-auto p-4 ">
-      {/* 「ファイル」→「表形式として書き出す」でこの要素を読み取る */}
+      {/* Caribri 11pxはExcelのデフォルトフォントであるためこちらで指定する */}
       <table
         id={careerHistoryTableId}
         className={cn(
-          "target-table w-full table-fixed border-collapse border text-[11pt] text-black",
+          "target-table table-fixed border-collapse border font-[Calibri] text-[11pt] text-black",
           "[&_:is(td,th)]:border [&_:is(td,th)]:p-[0.25em] ",
           isSecrets && "secret",
         )}
@@ -46,11 +46,11 @@ export function TableViewContent() {
         </tbody>
         <colgroup>
           {/* A: 自己PR見出し、プロジェクト番号 */}
-          <col data-xlsx-width="10" className="w-[100pt]" />
+          <col data-xlsx-width="10" className="w-[calc(10*7px)]" />
           {/* B: 本文 */}
-          <col data-xlsx-width="160" className="w-auto" />
+          <col data-xlsx-width="160" className="w-[calc(160*7px)]" />
           {/* C: チーム人数・言語・フレームワーク */}
-          <col data-xlsx-width="25" className="w-[250pt]" />
+          <col data-xlsx-width="25" className="w-[calc(25*7px)]" />
         </colgroup>
         {careerHistorySections.map((section, index) => (
           <Fragment key={index}>
