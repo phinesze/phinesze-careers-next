@@ -23,6 +23,16 @@ export const careerHistoryTableId = "career-history-table";
 /** シート名 */
 const sheetName = "職務経歴書";
 
+/**
+ * ピクセル単位の幅をExcelの列幅に変換する
+ * Excelの列幅は、1単位=7pxで計算する（ExcelのデフォルトフォントであるCalibri 11pxを想定）
+ * @param px - ピクセル単位の幅
+ * @returns Excelの列幅
+ */
+const pixelToExcelWidth = (px: number) => {
+  return px / 7;
+};
+
 export const useExportCareerHistoryTable = () => {
   /**
    * 表形式プレビューの <table> を読み取り、xlsx ファイルとしてダウンロードさせる。
@@ -42,7 +52,7 @@ export const useExportCareerHistoryTable = () => {
     // 各列の幅を <col> の 幅から指定（Excelのファイル全体の設定のデフォルトであるCalibri 11pxを想定して1単位=7pxとする）
     const cols = tableElement.querySelectorAll("col");
     worksheet.columns = Array.from(cols, (colElement) => ({
-      width: parseFloat(getComputedStyle(colElement).width) / 7,
+      width: pixelToExcelWidth(parseFloat(getComputedStyle(colElement).width)),
     }));
 
     // <table> 内の各行を処理する
