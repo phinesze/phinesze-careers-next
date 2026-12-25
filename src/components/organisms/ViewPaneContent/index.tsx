@@ -63,7 +63,9 @@ export function ViewPaneContent() {
           「ファイル」→「開く」からファイルを選択してください
         </div>
       )}
-      <TableViewContent />
+      <div className={cn("hidden")}>
+        <TableViewContent />
+      </div>
     </main>
   );
 }
