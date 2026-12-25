@@ -11,8 +11,8 @@ export type ExportBookType = "xlsx" | "ods" | "csv";
 /** メニューの表示順に並べた書き出し形式の定義 */
 export const exportFormats: { bookType: ExportBookType; label: string }[] = [
   { bookType: "xlsx", label: "XLSX" },
-  { bookType: "ods", label: "ODS" },
-  { bookType: "csv", label: "CSV" },
+  // { bookType: "ods", label: "ODS" },
+  // { bookType: "csv", label: "CSV" },
 ];
 
 /** 書き出し対象のテーブル（表形式プレビュー）の id */
@@ -32,6 +32,16 @@ const sheetName = "職務経歴書";
  */
 const pixelToExcelWidth = (px: number) => {
   return px / 7;
+};
+
+/**
+ * ピクセル単位のフォントサイズをpt単位に変換する（1px = 0.75pt）
+ * 計算値の端数で 10.99995 のような値にならないよう、0.5pt単位に丸める
+ * @param px - ピクセル単位のフォントサイズ
+ * @returns pt単位のフォントサイズ
+ */
+const pixelToFontSizePt = (px: number) => {
+  return Math.round(px * 0.75 * 2) / 2;
 };
 
 /**
@@ -79,6 +89,56 @@ const verticalAlignToExcelVertical = (
       return "top";
   }
 };
+
+/**
+ * マージを再設定する
+ */
+function expandMerge(sheetCell: Cell, worksheet: Worksheet, expandRow: number) {
+  const top = Number(sheetCell.master.row);
+  const left = Number(sheetCell.master.col);
+  const bottom = Number(sheetCell.row);
+  const right = Number(sheetCell.col);
+  worksheet.unMergeCells(top, left, bottom, right);
+  worksheet.mergeCells(top, left, bottom + expandRow, right);
+}
+
+/**
+ * <td>, <th>のテーブルセル要素の背景色などのスタイルを取得して、ExcelJSのセルに反映する（argb は AARRGGBB 形式）
+ * @param cellElement
+ * @param sheetCell
+ */
+function addElementStyleToSheetCell(
+  cellElement: HTMLTableCellElement,
+  sheetCell: Cell,
+) {
+  const computedStyle = getComputedStyle(cellElement);
+
+  sheetCell.fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: {
+      argb: colord(computedStyle.backgroundColor)
+        .toHex()
+        .replace("#", "")
+        .toUpperCase(),
+    },
+  };
+
+  // フォントサイズをCSSの計算値（px）からptに変換して反映する（nameを省略するとフォント名が未指定になるため、表と同じCalibriを指定する）
+  sheetCell.font = {
+    size: pixelToFontSizePt(parseFloat(computedStyle.fontSize)),
+  };
+
+  // 横・縦方向の揃えをCSSから反映し、セル内のテキストを折り返す
+  sheetCell.alignment = {
+    horizontal: textAlignToExcelHorizontal(
+      computedStyle.textAlign,
+      computedStyle.direction,
+    ),
+    vertical: verticalAlignToExcelVertical(computedStyle.verticalAlign),
+    wrapText: true,
+  };
+}
 
 const MAX_EXCEL_HEIGHT_PT = 409; // Excelの行の高さの最大値（pt単位）
 
@@ -136,6 +196,7 @@ export const useExportCareerHistoryTable = () => {
         worksheet.getRow(sheetRow).height = rowHeightPt;
       }
 
+      // <tr> 内の各行を処理する
       rowElement
         .querySelectorAll<HTMLTableCellElement>("th, td")
         .forEach((cellElement) => {
@@ -163,6 +224,7 @@ export const useExportCareerHistoryTable = () => {
 
           // セルの値を設定する
           sheetCell.value = cellElement.innerText.trim();
+
           // colspan または rowspan が 1 より大きい場合はセルを結合する
           if (colSpan > 1 || addedRowSpan > 1) {
             worksheet.mergeCells(
@@ -184,7 +246,7 @@ export const useExportCareerHistoryTable = () => {
       sheetRow += 1 + expandedRowSpan;
     });
 
-    // 3. バッファに書き出してブラウザでダウンロード
+    // バッファに書き出してブラウザでダウンロード
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -197,54 +259,6 @@ export const useExportCareerHistoryTable = () => {
     a.click();
     URL.revokeObjectURL(url);
   };
-
-  /**
-   * マージを再設定する
-   */
-  function expandMerge(
-    sheetCell: Cell,
-    worksheet: Worksheet,
-    expandRow: number,
-  ) {
-    const top = Number(sheetCell.master.row);
-    const left = Number(sheetCell.master.col);
-    const bottom = Number(sheetCell.row);
-    const right = Number(sheetCell.col);
-    worksheet.unMergeCells(top, left, bottom, right);
-    worksheet.mergeCells(top, left, bottom + expandRow, right);
-  }
-
-  /**
-   * <td>, <th>のテーブルセル要素の背景色などのスタイルを取得して、ExcelJSのセルに反映する（argb は AARRGGBB 形式）
-   * @param cellElement
-   * @param sheetCell
-   */
-  function addElementStyleToSheetCell(
-    cellElement: HTMLTableCellElement,
-    sheetCell: Cell,
-  ) {
-    const computedStyle = getComputedStyle(cellElement);
-    const argb = colord(computedStyle.backgroundColor)
-      .toHex()
-      .replace("#", "")
-      .toUpperCase();
-
-    sheetCell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb },
-    };
-
-    // 横・縦方向の揃えをCSSから反映し、セル内のテキストを折り返す
-    sheetCell.alignment = {
-      horizontal: textAlignToExcelHorizontal(
-        computedStyle.textAlign,
-        computedStyle.direction,
-      ),
-      vertical: verticalAlignToExcelVertical(computedStyle.verticalAlign),
-      wrapText: true,
-    };
-  }
 
   /**
    * 「ファイル」→「表形式として書き出す」で形式を選択した時の動作
