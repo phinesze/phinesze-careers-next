@@ -58,12 +58,13 @@ export function TableViewContentProjectsGroupsBody({ groups }: Props) {
                 <tr>
                   {/* 2B: 本文 */}
                   <td className="bg-white align-top">
-                    <MarkdownDocument markdownText={project.detail} />
+                    <MarkdownDocument markdownText={project.detail} isPlain />
                     {/* 機密表示モードの本文 */}
                     {isSecrets && project.secretDetail && (
                       <MarkdownDocument
                         className="mt-2 text-gray-600 italic"
                         markdownText={project.secretDetail}
+                        isPlain
                       />
                     )}
                   </td>

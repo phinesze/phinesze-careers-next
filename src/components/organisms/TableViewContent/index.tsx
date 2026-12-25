@@ -22,11 +22,11 @@ export function TableViewContent() {
 
   return (
     <main className="absolute top-[100%] left-0 h-full w-auto overflow-scroll p-4 ">
-      {/* Caribri 11pxはExcelのデフォルトフォントであるためこちらで指定する */}
+      {/* Caribri 11pxはExcelのデフォルトフォントであるためこちらで指定する 行の高さはフォントサイズの1.6倍に指定する */}
       <table
         id={careerHistoryTableId}
         className={cn(
-          "target-table w-0 table-fixed border-collapse border font-[Calibri] text-[11pt] text-black",
+          "target-table w-0 table-fixed border-collapse border font-[Calibri] text-[11pt] leading-[1.6] text-black",
           "[&_:is(td,th)]:border [&_:is(td,th)]:p-[0.25em] ",
           isSecrets && "secret",
         )}
