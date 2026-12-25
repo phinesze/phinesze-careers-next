@@ -57,8 +57,11 @@ export const useCareerHistory = () => {
   );
 
   // showOpenFilePicker、showSaveFilePickerに対応しているか
+  // （プリレンダリング時はwindowが存在しないため、先に存在を確認する）
   const isEnableFilePicker =
-    "showOpenFilePicker" in window && "showSaveFilePicker" in window;
+    typeof window !== "undefined" &&
+    "showOpenFilePicker" in window &&
+    "showSaveFilePicker" in window;
 
   /**
    * 職務履歴データに合致するかのバリデーションチェック
