@@ -3,6 +3,7 @@
 import { useAtomValue } from "jotai";
 import { Fragment } from "react";
 import { DateLabel } from "@/components/atoms/DateLabel";
+import { TableViewContent } from "@/components/organisms/TableViewContent";
 import { ViewPaneContentDocumentBody } from "@/components/organisms/ViewPaneContent/DocumentBody";
 import { ViewPaneContentProjectsGroupsBody } from "@/components/organisms/ViewPaneContent/ProjectsGroupsBody";
 import {
@@ -26,7 +27,6 @@ export function ViewPaneContent() {
       <title>
         {`${currentFileHandle?.name || "新規ファイル"} - 職務経歴書作成編集ツール`}
       </title>
-
       <section className="relative mb-[2.5mm]">
         <div className="text-center text-[6mm]/none">職務経歴書</div>
         {isSecrets && (
@@ -63,6 +63,9 @@ export function ViewPaneContent() {
           「ファイル」→「開く」からファイルを選択してください
         </div>
       )}
+      <div className={cn("hidden")}>
+        <TableViewContent />
+      </div>
     </main>
   );
 }

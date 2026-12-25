@@ -1,12 +1,14 @@
 "use client";
 
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import DownloadIcon from "@mui/icons-material/Download";
 import FileOpenIcon from "@mui/icons-material/FileOpen";
 import FolderIcon from "@mui/icons-material/Folder";
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import SaveIcon from "@mui/icons-material/Save";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
+import TableChartIcon from "@mui/icons-material/TableChart";
 import {
   Button,
   ListItemIcon,
@@ -16,12 +18,18 @@ import {
 } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { useCareerHistory } from "@/composables/useCareerHistory";
+import { useExportCareerHistoryTable } from "@/composables/useExportCareerHistoryTable";
 
 /**
  * 「ファイル」メニュー。
  */
 export function FileMenu() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  // 「表形式として書き出す」サブメニューの表示位置（null なら閉じている）
+  const [exportAnchorEl, setExportAnchorEl] = useState<null | HTMLElement>(
+    null,
+  );
+  const { exportFormats, handleExportTable } = useExportCareerHistoryTable();
   const {
     isEnableFilePicker,
     handleNew,
@@ -59,6 +67,7 @@ export function FileMenu() {
   };
 
   const closeMenu = () => {
+    setExportAnchorEl(null);
     setAnchorEl(null);
   };
 
@@ -118,6 +127,56 @@ export function FileMenu() {
           </ListItemIcon>{" "}
           <span className="flex-1"> 編集中のデータをダウンロード</span>
         </MenuItem>
+        <MenuItem
+          onClick={(event) => {
+            // 親メニューを閉じずにサブメニューを開く
+            event.stopPropagation();
+            setExportAnchorEl(event.currentTarget);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") {
+              event.stopPropagation();
+              setExportAnchorEl(event.currentTarget);
+            }
+          }}
+          selected={!!exportAnchorEl}
+        >
+          <ListItemIcon>
+            <TableChartIcon fontSize="small" />
+          </ListItemIcon>
+          <span className="flex-1">表形式として書き出す</span>
+          <ChevronRightIcon fontSize="small" className="ml-2" />
+        </MenuItem>
+        {/* 「表形式として書き出す」のサブメニュー */}
+        <Menu
+          anchorEl={exportAnchorEl}
+          open={!!exportAnchorEl}
+          onClose={() => setExportAnchorEl(null)}
+          anchorOrigin={{ vertical: "top", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "left" }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft") {
+              event.stopPropagation();
+              setExportAnchorEl(null);
+            }
+          }}
+        >
+          {exportFormats.map(({ bookType, label }) => (
+            <MenuItem
+              key={bookType}
+              onClick={() => {
+                // 項目のクリックは親メニューまで伝わり、親メニューも閉じる
+                setExportAnchorEl(null);
+                handleExportTable(bookType);
+              }}
+            >
+              <ListItemIcon>
+                <DownloadIcon fontSize="small" />
+              </ListItemIcon>
+              <span className="flex-1">{label}</span>
+            </MenuItem>
+          ))}
+        </Menu>
       </Menu>
     </>
   );
