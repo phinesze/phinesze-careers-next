@@ -48,7 +48,7 @@ declare global {
 
 const validator = customizeValidator<CareerHistory>();
 
-export const useCareerHistory = () => {
+export const useFileMenu = () => {
   const [careerHistory, setCareerHistory] = useAtom(careerHistoryAtom);
   const [isChanged, setIsChanged] = useAtom(isChangedAtom);
   // showOpenFilePicker/showSaveFilePickerの対応時に上書き保存用に記憶しているファイル

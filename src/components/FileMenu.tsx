@@ -17,8 +17,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
-import { useCareerHistory } from "@/composables/useCareerHistory";
 import { useExportCareerHistoryTable } from "@/composables/useExportCareerHistoryTable";
+import { useFileMenu } from "@/composables/useFileMenu";
 
 /**
  * 「ファイル」メニュー。
@@ -37,7 +37,7 @@ export function FileMenu() {
     handleSaveFile,
     handleSaveFileAs,
     handleDownloadFile,
-  } = useCareerHistory();
+  } = useFileMenu();
 
   // ショートカットキーを設定
   const handleKeyDown = (event: KeyboardEvent) => {
