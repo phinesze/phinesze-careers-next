@@ -2,12 +2,14 @@ import AutoFixNormalIcon from "@mui/icons-material/AutoFixNormal";
 import { IconButton, InputAdornment, TextField } from "@mui/material";
 import { WidgetProps } from "@rjsf/utils";
 import { useEffect, useState } from "react";
+import { usePrompt } from "@/composables/usePrompt";
 
 /**
  * フォーカスが外れた時に入力値を更新させるための1行または複数行のテキストフィールドのウィジェット
  */
 export function TextFieldWidget(props: WidgetProps) {
   const { onChange, value } = props;
+  const { sendPrompt } = usePrompt();
   const [inputValue, setInputValue] = useState(value);
 
   const isMultiline = (props.options.rows ?? 1) >= 2;
@@ -22,16 +24,15 @@ export function TextFieldWidget(props: WidgetProps) {
   /**
    * 入力欄内のボタンをクリックした時の処理
    */
-  const handleButtonClick = () => {
-    // TODO: クリック時の処理を実装する
-
+  const handleButtonClick = async () => {
     // プロパティのパスを取得
-    const path = props.id
+    const documentPath = props.id
       .split("_")
       .slice(1) // 先頭の "root" を除く
       .map((key) => (/^\d+$/.test(key) ? Number(key) : key));
 
-    console.log("clickwands", path);
+    // APIを実行 // TODO　別のところに移動する
+    await sendPrompt({ documentPath, label: props.label });
   };
 
   return (
