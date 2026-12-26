@@ -48,6 +48,9 @@ declare global {
 
 const validator = customizeValidator<CareerHistory>();
 
+/**
+ * ファイルメニューに関する動作をまとめる
+ */
 export const useFileMenu = () => {
   const [careerHistory, setCareerHistory] = useAtom(careerHistoryAtom);
   const [isChanged, setIsChanged] = useAtom(isChangedAtom);
