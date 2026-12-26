@@ -1,4 +1,5 @@
-import { TextField } from "@mui/material";
+import AutoFixNormalIcon from "@mui/icons-material/AutoFixNormal";
+import { IconButton, InputAdornment, TextField } from "@mui/material";
 import { WidgetProps } from "@rjsf/utils";
 import { useEffect, useState } from "react";
 
@@ -18,6 +19,21 @@ export function TextFieldWidget(props: WidgetProps) {
     setInputValue(value);
   }, [value]);
 
+  /**
+   * 入力欄内のボタンをクリックした時の処理
+   */
+  const handleButtonClick = () => {
+    // TODO: クリック時の処理を実装する
+
+    // プロパティのパスを取得
+    const path = props.id
+      .split("_")
+      .slice(1) // 先頭の "root" を除く
+      .map((key) => (/^\d+$/.test(key) ? Number(key) : key));
+
+    console.log("clickwands", path);
+  };
+
   return (
     <TextField
       value={inputValue}
@@ -29,6 +45,37 @@ export function TextFieldWidget(props: WidgetProps) {
           style: {
             resize: "vertical",
           },
+        },
+        input: {
+          // 複数行のときは枠の下部を拡張し、入力欄の下にボタンを配置する
+          sx: isMultiline ? { flexDirection: "column", pb: 0.5 } : undefined,
+          endAdornment: (
+            <InputAdornment
+              position="end"
+              sx={
+                isMultiline
+                  ? {
+                      position: "absolute",
+                      // top: "0",
+                      bottom: "2px",
+                      right: isMultiline ? "24px" : "8px",
+                      alignSelf: "flex-end",
+                      height: "auto",
+                      maxHeight: "none",
+                    }
+                  : undefined
+              }
+            >
+              <IconButton
+                size="small"
+                edge="end"
+                aria-label="その他の操作"
+                onClick={handleButtonClick}
+              >
+                <AutoFixNormalIcon fontSize="small" />
+              </IconButton>
+            </InputAdornment>
+          ),
         },
       }}
       {...props.options}
