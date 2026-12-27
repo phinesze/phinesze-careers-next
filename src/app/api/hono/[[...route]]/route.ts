@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { handle } from "@hono/vercel";
 import { isNumber } from "@mui/x-data-grid/internals";
 import { Hono } from "hono";
@@ -19,7 +20,44 @@ export interface FixDocumentBody {
 }
 
 /**
- * TODO 任意のメッセージをGPTで処理をする
+ * メッセージをClaude APIに送信し、生成された文章を返す
+ * @param messages - LLMに送信するメッセージの配列
+ * @returns 生成された文章（拒否や途中終了で応答が完了しなかった場合はnull）
+ */
+const requestClaude = async (messages: string[]): Promise<string | null> => {
+  // 認証情報は環境変数（ANTHROPIC_API_KEYなど）から読み込まれる
+  const client = new Anthropic();
+  const response = await client.beta.messages.create({
+    model: "claude-opus-5-6",
+    max_tokens: 16000,
+    output_config: { effort: "medium" },
+    // 安全性の判定で拒否された場合に、サーバー側で代替モデルに切り替える
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    messages: [
+      {
+        role: "user",
+        content: messages.map((text) => ({ type: "text" as const, text })),
+      },
+    ],
+  });
+
+  // 途中で切れた文章や拒否された応答を、修正結果として返さない
+  if (response.stop_reason !== "end_turn") {
+    console.error("Claude APIの応答が完了しませんでした:", {
+      stopReason: response.stop_reason,
+      stopDetails: response.stop_details,
+    });
+    return null;
+  }
+
+  return response.content
+    .flatMap((block) => (block.type === "text" ? [block.text] : []))
+    .join("");
+};
+
+/**
+ * ユーザーのメッセージをもとに、職務経歴書の対象欄の文章をClaudeで修正する
  */
 app.post("/hono/document", async (c) => {
   const body = await c.req.json();
@@ -46,9 +84,15 @@ app.post("/hono/document", async (c) => {
     documentPathStr,
   ];
 
-  // TODO messagesを変数としてLLMに送信する
-
-  return c.json({ message: messages });
+  try {
+    const text = await requestClaude(messages);
+    if (text === null) {
+      return c.json({ error: "文章を生成できませんでした。" }, 502);
+    }
+    return c.json({ message: text });
+  } catch (err: unknown) {
+    console.error("Claude APIの呼び出しに失敗しました:", err);
+  }
 });
 
 export const GET = handle(app);
