@@ -1,4 +1,5 @@
 import { handle } from "@hono/vercel";
+import { isNumber } from "@mui/x-data-grid/internals";
 import { Hono } from "hono";
 import { CareerHistory } from "@/types/CareerHistory";
 
@@ -14,42 +15,40 @@ export interface FixDocumentBody {
   document: CareerHistory;
   documentPath: CareerHistoryPath;
   label: string;
+  message: string;
 }
 
-const getValueByPath = (document: CareerHistory, path: CareerHistoryPath) =>
-  path.reduce<unknown>(
-    (current, key) =>
-      (current as Record<string | number, unknown> | undefined)?.[key],
-    document,
-  );
-
 /**
- *
+ * TODO 任意のメッセージをGPTで処理をする
  */
 app.post("/hono/document", async (c) => {
   const body = await c.req.json();
-  const { document, documentPath, label } = body as FixDocumentBody;
+  const { document, documentPath, label, message } = body as FixDocumentBody;
 
-  const documentContext = getValueByPath(document, documentPath);
+  // パスをstring形式にする
+  const documentPathStr = documentPath
+    .map((p) => (isNumber(p) ? `[${p}]` : p))
+    .join(".")
+    .replaceAll(".[", "[");
 
-  const prompt = [
-    `職務経歴書の「${label}」欄に入力する文章を作成してください。`,
-    "",
-    "## 条件",
-    "- 現在の入力内容がある場合は、意味を変えずに読みやすく改善する",
-    "- 入力内容と参考情報にない事実（実績・数値・技術名など）を追加しない",
-    "- 前置きや説明は付けず、入力欄にそのまま入れられる文章のみを出力する",
-    "",
-    "",
-  ].join("\n");
+  // LLMに送信するメッセージの配列を作成する
+  const messages = [
+    // 最初の固定プロンプト
+    `2番目メッセージを参考にして職務経歴書の「${label}」欄に入力する文章の修正を行なって出力してください。\n` +
+      `- 3番目の値は職務経歴書データ全体(JSON形式)\n` +
+      `- 4番目の値はデータのうち変更対象のパス\n`,
 
-  return c.json({
-    prompt,
-    document,
-    documentPath,
-    documentContext,
-    label,
-  });
+    // ユーザー側で送信したメッセージ
+    message,
+    // 職務経歴書データ全体(JSON形式)
+    JSON.stringify(document),
+    // 職務経歴書データのうち変更対象のパス
+    documentPathStr,
+  ];
+
+  // TODO messagesを変数としてLLMに送信する
+
+  return c.json({ message: messages });
 });
 
 export const GET = handle(app);
