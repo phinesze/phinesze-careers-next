@@ -10,6 +10,8 @@ interface PromptTarget {
   documentPath: CareerHistoryPath;
   /** 入力欄の見出し */
   label: string;
+  /** メッセージ */
+  message: string;
 }
 
 /**
@@ -24,7 +26,7 @@ export const usePrompt = () => {
    * @param param0
    * @returns
    */
-  const sendPrompt = async ({ documentPath, label }: PromptTarget) => {
+  const sendPrompt = async ({ documentPath, label, message }: PromptTarget) => {
     // 経歴書データを取得
     const document = store.get(careerHistoryAtom);
 
@@ -35,8 +37,9 @@ export const usePrompt = () => {
       },
       body: JSON.stringify({
         document,
-        label,
         documentPath,
+        label,
+        message,
       } as FixDocumentBody),
     }).then((response) => {
       console.log("APIを実行", response);
